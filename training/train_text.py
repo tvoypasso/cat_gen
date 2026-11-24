@@ -67,6 +67,4 @@ def main():
     )
     print("saved:", TEXT_MODEL_PATH)
 
-
-if __name__ == "__main__":
-    main()
+main()

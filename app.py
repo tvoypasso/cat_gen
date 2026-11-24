@@ -17,7 +17,7 @@ def load_models():
     return TextModel(), CatSelector()
 
 
-st.set_page_config(page_title="Генератор котомемов", page_icon="🐱")
+st.set_page_config(page_title="Генератор котомемов", page_icon="(●'◡'●)")
 st.title( "Генератор Шикотомемов")
 
 text_model, selector = load_models()
@@ -30,8 +30,6 @@ if st.button("Сгенерировать", type="primary"):
         st.error("Фраза пустая.")
     else:
         prediction = text_model.predict(phrase)
-        if not prediction.confident:
-            st.info("Настроение определено неуверенно, показываем запасной вариант.")
         photo = selector.pick(prediction.label)
         png = make_meme(photo["path"], phrase)
 
