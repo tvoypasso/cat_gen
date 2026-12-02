@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Котомемы — Презентация проекта</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;500;700&family=Noto+Sans+JP:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sakura-pink: #f8c3dc;
+    --sakura-deep: #e377c2;
+    --sakura-light: #fdf2f8;
+    --sakura-petal: #ffb6c1;
+    --ink: #2d1b33;
+    --paper: #fffaf5;
+    --gold: #d4a373;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Noto Sans JP', 'Noto Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  /* ---------- Сакура фон ---------- */
+  .sakura-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .sakura-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 70% 30%, #ffe4f2 0%, transparent 45%),
+                radial-gradient(circle at 30% 70%, #fce4ec 0%, transparent 45%);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .petal {
+    position: absolute;
+    width: 14px;
+    height: 18px;
+    background: var(--sakura-petal);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    opacity: 0;
+    z-index: 1;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.08));
+  }
+
+  .petal::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background: rgba(255,255,255,0.5);
+    border-radius: inherit;
+  }
+
+  /* ---------- Презентация ---------- */
+  .stage {
+    position: relative;
+    z-index: 10;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1200px;
+  }
+
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 40px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+    pointer-events: none;
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(248,195,220,0.35);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(45,27,51,0.10);
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  /* ---------- Углы сакура ---------- */
+  .corner {
+    position: absolute;
+    width: 120px; height: 120px;
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L45 15 L35 15 L40 20 L30 20 L25 30 L35 30 L30 40 L20 40 L15 50 L25 50 L20 60 L30 60 L25 70 L35 70 L30 80 L40 80 L35 90 L45 90 L50 80 L55 90 L65 90 L60 80 L70 80 L65 70 L75 70 L70 60 L80 60 L75 50 L85 50 L80 40 L90 40 L85 30 L95 30 L90 20 L80 20 L85 15 L80 15 L75 5 Z' fill='%23f8c3dc'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: contain;
+  }
+  .corner.tl { top: 20px; left: 20px; transform: rotate(-15deg); }
+  .corner.tr { top: 20px; right: 20px; transform: rotate(15deg) scaleX(-1); }
+  .corner.bl { bottom: 20px; left: 20px; transform: rotate(15deg) scaleY(-1); }
+  .corner.br { bottom: 20px; right: 20px; transform: rotate(-15deg) scale(-1); }
+
+  /* ---------- Типографика ---------- */
+  h1 { font-family: 'Noto Serif JP', serif; font-weight: 700; color: var(--sakura-deep); letter-spacing: 2px; }
+  h2 { font-family: 'Noto Serif JP', serif; font-weight: 500; color: var(--sakura-deep); }
+  .en { font-family: 'Noto Sans JP', sans-serif; font-weight: 300; color: #8a6d8a; letter-spacing: 4px; text-transform: uppercase; font-size: 0.85rem; }
+
+  .title-main { font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.15; }
+  .title-sub { font-size: clamp(1.1rem, 2.5vw, 1.7rem); margin-top: 12px; color: #6b5b7a; font-weight: 300; }
+  .title-en { margin-top: 8px; }
+
+  .section-chip {
+    display: inline-block;
+    padding: 6px 18px;
+    border: 1.5px solid var(--sakura-deep);
+    border-radius: 999px;
+    background: rgba(248,195,220,0.25);
+    color: var(--sakura-deep);
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+    animation: pulse-chip 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-chip {
+    0%,100% { box-shadow: 0 0 0 0 rgba(227,119,194,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(227,119,194,0.15); }
+  }
+
+  p.lead { font-size: 1.25rem; line-height: 1.7; color: #4a3a55; max-width: 700px; margin: 0 auto; }
+  p.small { font-size: 0.95rem; color: #7a6b84; margin-top: 10px; }
+
+  /* ---------- Карточки команды ---------- */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    max-width: 950px;
+    width: 100%;
+    margin-top: 30px;
+  }
+  .card {
+    background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(248,195,220,0.45);
+    border-radius: 20px;
+    padding: 24px 16px;
+    backdrop-filter: blur(4px);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+  .card:hover { transform: translateY(-6px); box-shadow: 0 14px 30px rgba(45,27,51,0.12); }
+  .role { font-size: 0.8rem; color: var(--sakura-deep); font-weight: 600; letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
+  .name { font-family: 'Noto Serif JP', serif; font-size: 1.25rem; font-weight: 600; margin-bottom: 6px; }
+  .card ul { text-align: left; font-size: 0.9rem; color: #5a4a62; list-style: none; padding-top: 8px; }
+  .card li { margin: 4px 0; padding-left: 16px; position: relative; }
+  .card li::before { content: "✿"; position: absolute; left: 0; color: var(--sakura-petal); font-size: 0.7rem; }
+
+  /* ---------- Слайд контент ---------- */
+  .content-max { max-width: 900px; width: 100%; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; text-align: left; align-items: start; }
+  @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+  .feature {
+    background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(248,195,220,0.35);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 14px 0;
+    font-size: 1rem;
+    color: #4a3a55;
+    position: relative;
+    overflow: hidden;
+  }
+  .feature::before { content: "🌸"; position: absolute; top: 12px; right: 16px; font-size: 1.2rem; opacity: 0.4; }
+
+  .meme-demo {
+    border: 2px solid var(--sakura-deep);
+    border-radius: 16px;
+    padding: 16px;
+    background: #fff;
+    max-width: 360px;
+    margin: 0 auto 20px auto;
+    box-shadow: 0 12px 40px rgba(45,27,51,0.15);
+  }
+  .meme-demo img { width: 100%; border-radius: 10px; display: block; }
+
+  .stats { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+  .stat { font-size: 0.85rem; color: #6b5b7a; }
+  .stat b { color: var(--sakura-deep); font-size: 1.3rem; display: block; }
+
+  /* ---------- Навигация / подсказка ---------- */
+  .nav-hint {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    color: #a58aa3;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: blink 2s infinite;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+  @keyframes blink { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  .progress {
+    position: fixed;
+    top: 0; left: 0; height: 4px;
+    background: rgba(248,195,220,0.35);
+    z-index: 25;
+    width: 0%;
+    transition: width 0.6s ease;
+  }
+  .progress > span {
+    display: block; height: 100%;
+    background: var(--sakura-deep);
+    width: 0%;
+    transition: width 0.6s ease;
+  }
+
+  /* ---------- Элемент анимации входа ---------- */
+  .fade-in { opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s ease forwards; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .fade-in.d2 { animation-delay: 0.2s; }
+  .fade-in.d3 { animation-delay: 0.4s; }
+  .fade-in.d4 { animation-delay: 0.6s; }
+
+  /* скроллбар скрыт */
+  ::-webkit-scrollbar { display: none; }
+
+  /* ---------- Рестарт ---------- */
+  .restart {
+    margin-top: 34px;
+    padding: 10px 26px;
+    border: 1.5px solid var(--sakura-deep);
+    border-radius: 999px;
+    background: rgba(248,195,220,0.15);
+    color: var(--sakura-deep);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+  }
+  .restart:hover { background: var(--sakura-deep); color: #fff; }
+</style>
+</head>
+<body>
+
+  <div class="sakura-bg" id="sakura"></div>
+  <div class="progress"><span></span></div>
+
+  <div class="corner tl"></div>
+  <div class="corner tr"></div>
+  <div class="corner bl"></div>
+  <div class="corner br"></div>
+
+  <div class="nav-hint">стрелки ← → для листать &nbsp;·&nbsp; ESC — завершить</div>
+
+  <div class="stage" id="stage">
+    <!-- Слайд 1: Титул -->
+    <div class="slide active" id="s1">
+      <div class="section-chip">Проектная работа &nbsp;·&nbsp; Курс 2026/2027</div>
+      <div class="en fade-in d1">Kotomeme Generator</div>
+      <h1 class="title-main fade-in d2">Генератор Котомемов</h1>
+      <div class="title-sub fade-in d3">Мемы с котами под ваше настроение</div>
+      <div class="title-en fade-in d4">Text → Emotion → Cat → Meme</div>
+      <p class="small fade-in d5">Сакура · ML · Streamlit · Python</p>
+      <button class="restart fade-in d6" onclick="location.reload()">Начать заново</button>
+    </div>
+
+    <!-- Слайд 2: Что делает приложение -->
+    <div class="slide" id="s2">
+      <div class="content-max">
+        <div class="section-chip">Задача проекта</div>
+        <h2 class="fade-in d1">Что делает приложение?</h2>
+        <p class="lead fade-in d2">
+          Пользователь вводит фразу — приложение понимает эмоцию текста, подбирает фото кота с подходящим выражением и накладывает фразу на картинку. Готовый мем можно скачать.
+        </p>
+        <div class="meme-demo fade-in d3">
+          <img src="https://placehold.co/400x400/png?text=Кот+%D1%81+%D1%84%D0%BE%D0%B2%D0%BE%D0%B9+%D1%84%D1%80%D0%B0%D0%B7%D0%BE%D0%B9&font=Noto+Sans+JP" alt="демо мема">
+          <div style="font-size:0.85rem;color:#8a6d8a;margin-top:6px;">Пример котомема</div>
+        </div>
+        <div class="two-col fade-in d4">
+          <div>
+            <div class="feature">Ввод фразы (до 280 символов)</div>
+            <div class="feature">Определение эмоции текста (6 классов)</div>
+          </div>
+          <div>
+            <div class="feature">Подбор фото кота той же эмоции</div>
+            <div class="feature">Генерация PNG с подписью и скачивание</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Слайд 3: Как это работает (конвейер) -->
+    <div class="slide" id="s3">
+      <div class="content-max">
+        <div class="section-chip">Архитектура</div>
+        <h2 class="fade-in d1">Конвейер генерации мема</h2>
+        <div style="max-width:720px;margin:0 auto;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+            <div style="font-size:1.2rem;color:var(--sakura-deep);font-weight:600;" class="fade-in d1">1</div>
+            <div class="feature fade-in d2">Текст пользователя → Text Model (TF‑IDF + Логистическая регрессия)</div>
+            <div style="font-size:1.2rem;color:var(--sakura-deep);font-weight:600;" class="fade-in d3">2</div>
+            <div class="feature fade-in d4">Эмоция фразы → Cat Selector ищет фото кота той же эмоции (каталог 671 фото)</div>
+            <div style="font-size:1.2rem;color:var(--sakura-deep);font-weight:600;" class="fade-in d5">3</div>
+            <div class="feature fade-in d6">Foto + фраза → Meme (PIL: текст с обводкой) → PNG</div>
+          </div>
+        </div>
+        <p class="small fade-in d7">Интерфейс: Streamlit · Модели: sklearn, joblib · Изображения: Pillow</p>
+      </div>
+    </div>
+
+    <!-- Слайд 4: Стек технологий -->
+    <div class="slide" id="s4">
+      <div class="content-max">
+        <div class="section-chip">Стек технологий</div>
+        <h2 class="fade-in d1">Стек технологий</h2>
+        <div class="two-col fade-in d2">
+          <div>
+            <div class="feature">Python 3 · Streamlit (UI)</div>
+            <div class="feature">scikit-learn (TF‑IDF, LogisticRegression)</div>
+            <div class="feature">joblib (сохранение модели)</div>
+          </div>
+          <div>
+            <div class="feature">Pillow (генерация картинок)</div>
+            <div class="feature">pandas / csv (работа с данными)</div>
+            <div class="feature">ResNet18 (разметка фото кота)</div>
+          </div>
+        </div>
+        <div class="stats fade-in d3">
+          <div class="stat"><b>6</b>эмоций: радость, грусть, усталость, раздражение, удивление, растерянность</div>
+          <div class="stat"><b>671</b>фото котов в каталоге</div>
+          <div class="stat"><b>14 064</b>текстовых фразы для обучения</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Слайд 5: Команда -->
+    <div class="slide" id="s5">
+      <div class="content-max">
+        <div class="section-chip">Команда проекта</div>
+        <h2 class="fade-in d1">Пять человек, пять ролей</h2>
+        <div class="team-grid fade-in d2">
+          <div class="card">
+            <div class="role">Менеджер проекта / аналитик</div>
+            <div class="name">Соня Чан</div>
+            <ul>
+              <li>Постановка задачи и ТЗ</li>
+              <li>Сбор и анализ данных</li>
+              <li>Презентация и доклад</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="role">ML Engineer (текст)</div>
+            <div class="name">Дорофеев Дмитрий</div>
+            <ul>
+              <li>Классификатор эмоций фразы</li>
+              <li>TF‑IDF + логистическая регрессия</li>
+              <li>Обучение и метрики модели</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="role">ML Engineer (изображения)</div>
+            <div class="name">Зайнутдинов Растям</div>
+            <ul>
+              <li>Каталог фото котов (ResNet18)</li>
+              <li>Подбор фото по эмоции</li>
+              <li>Файл image_predictions.csv</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="role">Backend / интеграция</div>
+            <div class="name">Завозненко Александр</div>
+            <ul>
+              <li>Сборка конвейера (app.py)</li>
+              <li>Генерация мема (PIL)</li>
+              <li>Связь текст → кот → картинка</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="role">Frontend / UI‑дизайн</div>
+            <div class="name">Акчурина Юлия</div>
+            <ul>
+              <li>Streamlit интерфейс</li>
+              <li>Шрифты и оформление</li>
+              <li>UX и скачивание результата</li>
+            </ul>
+          </div>
+        </div>
+        <p class="small fade-in d3">Стиль оформления — японская сакура. Каждый отвечал за своё направление,ogether мы сделали один продукт.</p>
+      </div>
+    </div>
+
+    <!-- Слайд 6: Результаты и демо -->
+    <div class="slide" id="s6">
+      <div class="content-max">
+        <div class="section-chip">Итоги</div>
+        <h2 class="fade-in d1">Что получилось</h2>
+        <div class="two-col fade-in d2">
+          <div>
+            <div class="feature">Рабочее веб‑приложение на Streamlit</div>
+            <div class="feature">Точная классификация эмоций текста</div>
+            <div class="feature">Подбор кота «по настроению»</div>
+            <div class="feature">Готовый PNG‑мем для скачивания</div>
+          </div>
+          <div>
+            <div class="feature">Чистый, документированный код</div>
+            <div class="feature">Обучение модели с валидацией и тестом</div>
+            <div class="feature">Японский сакура‑дизайн презентации</div>
+          </div>
+        </div>
+        <p class="lead fade-in d3">«Котомемы» — когда слова превращаются в кота, а кот — в мем.</p>
+      </div>
+    </div>
+
+    <!-- Слайд 7: Спасибо -->
+    <div class="slide" id="s7">
+      <div class="content-max">
+        <div class="section-chip">Спасибо за внимание</div>
+        <h1 class="title-main fade-in d1">ありがとう</h1>
+        <div class="title-sub fade-in d2">Спасибо за внимание!</div>
+        <p class="small fade-in d3">Проект «Генератор Котомемов» · Команда из 5 человек · Стиль: 일본ская сакура</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const progressBar = document.querySelector('.progress > span');
+  let current = 0;
+
+  function show(n) {
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === n);
+    });
+    current = n;
+    const pct = ((n) / (slides.length - 1)) * 100;
+    progressBar.style.width = pct + '%';
+  }
+
+  function next() { if (current < slides.length - 1) show(current + 1); }
+  function prev() { if (current > 0) show(current - 1); }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') next();
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prev();
+    else if (e.key === 'Escape') { show(0); } // упрощено: возврат на первый
+  });
+
+  // Раскрывающиеся лепестки сакуры
+  function createPetals() {
+    const bg = document.getElementById('sakura');
+    const count = 40;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      const left = Math.random() * 100;
+      const delay = Math.random() * 12;
+      const dur = 10 + Math.random() * 15;
+      const size = 8 + Math.random() * 14;
+      const rot = Math.random() * 360;
+      p.style.left = left + 'vw';
+      p.style.top = '-20px';
+      p.style.width = size + 'px';
+      p.style.height = (size * 1.2) + 'px';
+      p.style.opacity = 0.4 + Math.random() * 0.6;
+      p.style.animation = `fall ${dur}s linear ${delay}s infinite`;
+      p.style.transform = `rotate(${rot}deg)`;
+      bg.appendChild(p);
+    }
+  }
+
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes fall {
+      0% { transform: translateY(-20px) rotate(var(--r)); opacity: 0; }
+      10% { opacity: var(--o); }
+      90% { opacity: var(--o); }
+      100% { transform: translateY(110vh) rotate(var(--r2)); opacity: 0; }
+    }
+  `;
+  document.head.appendChild(style);
+
+  // применим переменные поворота каждому лепестку
+  const observer = new MutationObserver(() => {
+    document.querySelectorAll('.petal').forEach(p => {
+      const r1 = (Math.random()*360).toFixed(1);
+      const r2 = (r1*1 + (Math.random()*180 - 90)).toFixed(1);
+      const o = (0.4 + Math.random()*0.6).toFixed(2);
+      p.style.setProperty('--r', r1 + 'deg');
+      p.style.setProperty('--r2', r2 + 'deg');
+      p.style.setProperty('--o', o);
+    });
+  });
+  observer.observe(document.getElementById('sakura'), { childList: true });
+
+  createPetals();
+  show(0);
+</script>
+</body>
+</html>
